@@ -1,0 +1,34 @@
+auth_enabled: false
+
+server:
+  http_listen_port: 3100
+  grpc_listen_port: 9096
+
+common:
+  instance_addr: 127.0.0.1
+  path_prefix: /loki
+  storage:
+    filesystem:
+      chunks_directory: /loki/chunks
+      rules_directory: /loki/rules
+  replication_factor: 1
+  ring:
+    kvstore:
+      store: inmemory
+
+# Esta es la sección clave que cambia
+schema_config:
+  configs:
+    - from: 2024-01-01 # Una fecha en el pasado
+      store: tsdb     # Usamos el nuevo índice TSDB
+      object_store: filesystem
+      schema: v13     # Usamos el nuevo esquema v13
+      index:
+        prefix: index_
+        period: 24h
+
+# Esta sección también se actualiza
+storage_config:
+  tsdb_shipper:
+    active_index_directory: /loki/tsdb-index
+    cache_location: /loki/tsdb-cache
